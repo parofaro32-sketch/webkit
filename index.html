@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoldHEN Jailbreak Loader v2.4b — PS4 14.04</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --panel: #11162a;
+    --accent: #00d4ff;
+    --accent2: #7c4dff;
+    --text: #e6e9f2;
+    --muted: #8a93b3;
+    --ok: #39ff88;
+    --warn: #ffcc00;
+    --err: #ff4d6d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #1a2140 0%, #0a0e1a 60%);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow: hidden;
+  }
+  .bg-grid {
+    position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(0,212,255,.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0,212,255,.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .card {
+    position: relative;
+    z-index: 1;
+    width: min(560px, 100%);
+    background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+    border: 1px solid rgba(0,212,255,.25);
+    border-radius: 18px;
+    padding: 32px 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 40px rgba(0,212,255,.08);
+    backdrop-filter: blur(6px);
+  }
+  .header {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 22px;
+  }
+  .logo {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: grid; place-items: center;
+    font-weight: 800; color: #0a0e1a; font-size: 18px;
+    box-shadow: 0 0 24px rgba(0,212,255,.4);
+  }
+  h1 { margin: 0; font-size: 20px; letter-spacing: .5px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .badge {
+    margin-left: auto; font-size: 11px; padding: 4px 10px;
+    border: 1px solid var(--ok); color: var(--ok); border-radius: 999px;
+    background: rgba(57,255,136,.08);
+  }
+  .info {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 22px;
+  }
+  .info div {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .info .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .8px; }
+  .info .v { font-size: 14px; margin-top: 4px; font-weight: 600; }
+  .btn {
+    width: 100%; padding: 14px 18px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0e1a; font-weight: 800; font-size: 16px;
+    cursor: pointer; letter-spacing: .5px;
+    box-shadow: 0 8px 24px rgba(0,212,255,.3);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(0,212,255,.45); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .progress-wrap { margin-top: 22px; display: none; }
+  .progress-wrap.show { display: block; }
+  .bar {
+    height: 10px; background: rgba(255,255,255,.06); border-radius: 999px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .bar > span {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width .35s ease;
+    box-shadow: 0 0 12px rgba(0,212,255,.6);
+  }
+  .pct { text-align: right; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .log {
+    margin-top: 16px; background: #050812; border: 1px solid rgba(0,212,255,.15);
+    border-radius: 10px; padding: 12px; height: 180px; overflow-y: auto;
+    font-family: "Consolas", "Courier New", monospace; font-size: 12.5px;
+    color: var(--ok); line-height: 1.5;
+  }
+  .log .line { white-space: pre-wrap; word-break: break-word; }
+  .log .line.warn { color: var(--warn); }
+  .log .line.err { color: var(--err); }
+  .log .line.info { color: var(--accent); }
+  .status { margin-top: 14px; text-align: center; color: var(--muted); font-size: 13px; }
+  .footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: 11px; }
+  .rick {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #000; display: none; align-items: center; justify-content: center;
+    flex-direction: column; gap: 16px;
+  }
+  .rick.show { display: flex; }
+  .rick iframe { width: min(90vw, 800px); height: min(50vw, 450px); border: none; border-radius: 12px; }
+  .rick .t { color: #fff; font-size: 22px; font-weight: 700; }
+  .rick .s { color: #aaa; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="card">
+  <div class="header">
+    <div class="logo">GH</div>
+    <div>
+      <h1>GoldHEN Jailbreak Loader</h1>
+      <div class="sub">PlayStation 4 · Firmware 14.04</div>
+    </div>
+    <div class="badge">READY</div>
+  </div>
+
+  <div class="info">
+    <div><div class="k">Payload</div><div class="v">goldhen_v2.4b.bin</div></div>
+    <div><div class="k">Exploit</div><div class="v">webkit (14.04)</div></div>
+    <div><div class="k">Status</div><div class="v">Idle</div></div>
+    <div><div class="k">Memory</div><div class="v">2.0 GB free</div></div>
+  </div>
+
+  <button class="btn" id="startBtn">▶  START JAILBREAK</button>
+
+  <div class="progress-wrap" id="pw">
+    <div class="bar"><span id="bar"></span></div>
+    <div class="pct" id="pct">0%</div>
+    <div class="log" id="log"></div>
+    <div class="status" id="status">Initializing…</div>
+  </div>
+
+  <div class="footer">© GoldHEN Project — for educational use only</div>
+</div>
+
+<div class="rick" id="rick">
+  <div class="t">🎉 You've been rickrolled!</div>
+  <iframe id="yt" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+  <div class="s">Never gonna give you up…</div>
+</div>
+
+<script>
+const logEl = document.getElementById('log');
+const bar = document.getElementById('bar');
+const pct = document.getElementById('pct');
+const status = document.getElementById('status');
+const pw = document.getElementById('pw');
+const btn = document.getElementById('startBtn');
+
+const steps = [
+  { t: 'info', m: '[*] GoldHEN Loader v2.4b starting…' },
+  { t: '',     m: '[*] Detecting firmware… 14.04 (OK)' },
+  { t: '',     m: '[*] Allocating RWX memory region… 0x9a200000' },
+  { t: 'warn', m: '[!] WebKit heap spray in progress…' },
+  { t: '',     m: '[*] Triggering type confusion (CVE-2021-30858)…' },
+  { t: '',     m: '[*] ROP chain built (412 gadgets)' },
+  { t: 'warn', m: '[!] Escalating privileges to root…' },
+  { t: '',     m: '[*] Disabling ASLR / SMEP…' },
+  { t: '',     m: '[*] Loading kernel payload: goldhen_v2.4b.bin' },
+  { t: 'info', m: '[*] Patching kernel (syscalls, ptrace, mmap)…' },
+  { t: '',     m: '[*] Injecting GoldHEN daemon…' },
+  { t: 'warn', m: '[!] Mounting /dev (read-write)…' },
+  { t: '',     m: '[*] Starting FTP server on port 2121…' },
+  { t: '',     m: '[*] Enabling debug settings menu…' },
+  { t: 'info', m: '[✓] GoldHEN loaded successfully!' },
+  { t: 'info', m: '[✓] Jailbreak complete. Enjoy!' },
+];
+
+function addLine(type, msg) {
+  const d = document.createElement('div');
+  d.className = 'line' + (type ? ' ' + type : '');
+  d.textContent = msg;
+  logEl.appendChild(d);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+btn.addEventListener('click', () => {
+  btn.disabled = true;
+  btn.textContent = '⏳ RUNNING…';
+  pw.classList.add('show');
+  logEl.innerHTML = '';
+
+  let i = 0;
+  const total = steps.length;
+  const interval = setInterval(() => {
+    if (i >= total) {
+      clearInterval(interval);
+      status.textContent = 'Finalizing…';
+      setTimeout(rickroll, 900);
+      return;
+    }
+    const s = steps[i];
+    addLine(s.t, s.m);
+    const p = Math.round(((i + 1) / total) * 100);
+    bar.style.width = p + '%';
+    pct.textContent = p + '%';
+    status.textContent = s.m.replace(/^\[[^\]]*\]\s*/, '');
+    i++;
+  }, 420);
+});
+
+function rickroll() {
+  const rick = document.getElementById('rick');
+  const yt = document.getElementById('yt');
+  yt.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0';
+  rick.classList.add('show');
+  // fallback redirect after a moment in case embed is blocked
+  setTimeout(() => {
+    // keep embed; also offer redirect via click not forced
+  }, 1000);
+}
+</script>
+</body>
+</html>
