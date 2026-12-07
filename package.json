@@ -1,0 +1,10 @@
+{
+  "name": "peak-hockey",
+  "version": "0.1.0",
+  "description": "NHL-style ice hockey game (Three.js)",
+  "scripts": {
+    "start": "npx serve . -l 8080",
+    "dev": "npx serve . -l 8080"
+  },
+  "license": "MIT"
+}
