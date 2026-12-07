@@ -2,139 +2,189 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Peak Hockey — NHL-style Ice Hockey</title>
 <style>
   :root {
-    --bg:#050a18; --panel:#0d1630; --panel2:#121d3d;
-    --accent:#4fd1ff; --accent2:#ff6b35; --gold:#ffd166;
-    --text:#eaf0ff; --muted:#8fa0c9; --ok:#39ff88; --err:#ff4d6d;
+    --bg:#03081a; --panel:rgba(10,18,40,.72); --panel2:rgba(16,26,56,.85);
+    --accent:#4fd1ff; --accent2:#ff6b35; --gold:#ffd166; --green:#39ff88;
+    --text:#eaf0ff; --muted:#8fa0c9; --err:#ff4d6d;
   }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;touch-action:none}
   #app{position:fixed;inset:0}
   canvas{display:block;width:100%;height:100%}
   .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:10}
   .hidden{display:none!important}
-  .card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(79,209,255,.25);border-radius:20px;padding:32px 36px;box-shadow:0 24px 80px rgba(0,0,0,.6),0 0 60px rgba(79,209,255,.1);backdrop-filter:blur(8px);max-width:92vw}
-  .title{font-size:44px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,var(--accent),#fff,var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
-  .subtitle{color:var(--muted);text-align:center;margin-top:6px;font-size:14px;letter-spacing:3px;text-transform:uppercase}
-  .btn{background:linear-gradient(135deg,var(--accent),#2aa8ff);color:#05102a;border:none;border-radius:12px;padding:12px 28px;font-size:16px;font-weight:700;cursor:pointer;transition:transform .12s,box-shadow .12s;box-shadow:0 6px 20px rgba(79,209,255,.3)}
-  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(79,209,255,.45)}
-  .btn.ghost{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.15);box-shadow:none}
-  .btn.ghost:hover{background:rgba(255,255,255,.05)}
-  .menu-buttons{display:flex;flex-direction:column;gap:12px;margin-top:28px;align-items:center}
-  .team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:60vh;overflow:auto;padding:8px;margin-top:16px}
-  .team-card{background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px}
-  .team-card:hover{border-color:var(--accent);transform:translateY(-2px)}
-  .team-card.selected{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
-  .jersey{width:34px;height:34px;border-radius:8px;flex-shrink:0;border:2px solid rgba(255,255,255,.2)}
-  .team-name{font-size:13px;font-weight:600;line-height:1.2}
+  .glass{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid rgba(79,209,255,.22);border-radius:22px;box-shadow:0 30px 100px rgba(0,0,0,.65),0 0 80px rgba(79,209,255,.12),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .title{font-weight:900;letter-spacing:2px;background:linear-gradient(120deg,var(--accent),#ffffff,var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .title.lg{font-size:clamp(34px,8vw,74px)}
+  .title.md{font-size:clamp(22px,5vw,34px)}
+  .subtitle{color:var(--muted);letter-spacing:4px;text-transform:uppercase;font-size:12px;margin-top:6px}
+  .btn{background:linear-gradient(135deg,var(--accent),#2aa8ff);color:#05102a;border:none;border-radius:14px;padding:13px 30px;font-size:15px;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 8px 24px rgba(79,209,255,.35);letter-spacing:.5px}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(79,209,255,.5)}
+  .btn:active{transform:translateY(0)}
+  .btn.ghost{background:rgba(255,255,255,.05);color:var(--text);border:1px solid rgba(255,255,255,.14);box-shadow:none}
+  .btn.ghost:hover{background:rgba(255,255,255,.1)}
+  .btn.gold{background:linear-gradient(135deg,var(--gold),#ff9f1c);color:#1a1200}
+  .btn.danger{background:linear-gradient(135deg,var(--err),#ff8a5c);color:#fff}
+  .menu-buttons{display:flex;flex-direction:column;gap:12px;margin-top:30px;align-items:center;width:100%}
+  .team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;max-height:52vh;overflow:auto;padding:8px;margin-top:14px}
+  .team-card{background:rgba(13,22,48,.8);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px;position:relative;overflow:hidden}
+  .team-card:hover{border-color:var(--accent);transform:translateY(-2px);background:rgba(20,32,64,.9)}
+  .team-card.selected{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset,0 0 20px rgba(255,209,102,.2)}
+  .team-logo-sm{width:38px;height:38px;border-radius:8px;flex-shrink:0;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+  .team-name{font-size:13px;font-weight:700;line-height:1.2}
   .team-city{font-size:11px;color:var(--muted)}
-  .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px}
+  .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px;font-weight:600}
   .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-  .progress-wrap{width:min(420px,80vw);height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:18px}
-  .progress{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
-  .loading-text{color:var(--muted);margin-top:12px;font-size:13px;letter-spacing:2px}
+  .progress-wrap{width:min(460px,84vw);height:10px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:18px;position:relative}
+  .progress{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--gold));transition:width .2s;border-radius:99px}
+  .loading-text{color:var(--muted);margin-top:12px;font-size:12px;letter-spacing:3px;text-transform:uppercase}
   #hud{position:fixed;top:0;left:0;right:0;z-index:5;pointer-events:none}
-  .scoreboard{display:flex;justify-content:center;align-items:center;gap:24px;padding:14px 24px;background:linear-gradient(180deg,rgba(5,10,24,.85),rgba(5,10,24,.4));backdrop-filter:blur(6px)}
-  .team-score{display:flex;align-items:center;gap:12px}
-  .team-logo{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.4)}
-  .score-num{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
-  .period{color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase;text-align:center}
-  .timer{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-  .controls-hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(5,10,24,.7);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:8px 18px;font-size:12px;color:var(--muted);z-index:5;pointer-events:none;backdrop-filter:blur(6px)}
-  .pause-menu{background:var(--panel);border-radius:16px;padding:24px 32px;text-align:center}
-  .msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:48px;font-weight:900;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.8);z-index:6;pointer-events:none;transition:opacity .6s}
-  .msg.fade{opacity:0}
+  .scoreboard{display:flex;justify-content:center;align-items:center;gap:clamp(12px,3vw,32px);padding:12px 20px;background:linear-gradient(180deg,rgba(3,8,26,.92),rgba(3,8,26,.5));backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+  .team-score{display:flex;align-items:center;gap:10px}
+  .team-logo-hud{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.5);flex-shrink:0}
+  .score-num{font-size:clamp(26px,5vw,40px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+  .period{color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase;text-align:center}
+  .timer{font-size:clamp(18px,3vw,24px);font-weight:700;font-variant-numeric:tabular-nums}
+  .controls-hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(3,8,26,.75);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:8px 18px;font-size:12px;color:var(--muted);z-index:5;pointer-events:none;backdrop-filter:blur(6px)}
+  .pause-menu{background:var(--panel2);border-radius:18px;padding:28px 36px;text-align:center;border:1px solid rgba(255,255,255,.1)}
+  .msg{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);font-size:clamp(36px,8vw,64px);font-weight:900;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.9),0 0 60px var(--accent);z-index:6;pointer-events:none;transition:opacity .7s,transform .7s}
+  .msg.fade{opacity:0;transform:translate(-50%,-50%) scale(1.15)}
+  /* mobile controls */
+  #mobileControls{position:fixed;inset:0;z-index:7;pointer-events:none;display:none}
+  #mobileControls.show{display:block}
+  .joy-base{position:absolute;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);pointer-events:auto;touch-action:none}
+  .joy-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#2aa8ff);transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(79,209,255,.5);pointer-events:none}
+  .m-btns{position:absolute;right:18px;bottom:24px;display:grid;grid-template-columns:1fr 1fr;gap:10px;pointer-events:auto}
+  .m-btn{width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;user-select:none;touch-action:none;backdrop-filter:blur(6px)}
+  .m-btn:active{background:rgba(79,209,255,.35);transform:scale(.95)}
+  .m-btn.shoot{background:linear-gradient(135deg,var(--accent2),#ff3d00);border-color:transparent}
+  .m-btn.sprint{background:linear-gradient(135deg,var(--gold),#ff9f1c);color:#1a1200;border-color:transparent}
+  /* particles canvas */
+  #bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .overlay{z-index:10}
+  #hud{z-index:5}
+  /* versus screen */
+  .vs-wrap{display:flex;align-items:center;gap:clamp(20px,6vw,60px);margin:20px 0}
+  .vs-team{text-align:center}
+  .vs-logo{width:clamp(80px,18vw,140px);height:clamp(80px,18vw,140px);margin:0 auto 10px;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6))}
+  .vs-name{font-size:clamp(14px,2.5vw,20px);font-weight:800}
+  .vs-city{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+  .vs-text{font-size:clamp(30px,6vw,56px);font-weight:900;background:linear-gradient(90deg,var(--accent),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* search */
+  .search{width:100%;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--text);font-size:14px;margin-top:10px}
+  .search:focus{outline:none;border-color:var(--accent)}
+  /* scrollbar */
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:4px}
+  ::-webkit-scrollbar-thumb{background:rgba(79,209,255,.3);border-radius:4px}
+  @media (max-width:700px){ .team-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))} .controls-hint{display:none} }
 </style>
 </head>
 <body>
+<canvas id="bgCanvas"></canvas>
 <div id="app">
   <canvas id="c"></canvas>
 
   <!-- Loading -->
   <div id="loading" class="overlay">
-    <div class="title">PEAK HOCKEY</div>
-    <div class="subtitle">Loading arena</div>
-    <div class="progress-wrap"><div class="progress" id="prog"></div></div>
-    <div class="loading-text" id="loadtext">Initializing...</div>
+    <div class="glass" style="padding:40px 48px;text-align:center;max-width:92vw">
+      <div class="title lg">PEAK HOCKEY</div>
+      <div class="subtitle">Loading arena</div>
+      <div class="progress-wrap"><div class="progress" id="prog"></div></div>
+      <div class="loading-text" id="loadtext">Initializing...</div>
+    </div>
   </div>
 
   <!-- Main menu -->
   <div id="menu" class="overlay hidden">
-    <div class="card">
-      <div class="title">PEAK HOCKEY</div>
+    <div class="glass" style="padding:40px 44px;text-align:center;max-width:min(520px,92vw)">
+      <div class="title lg">PEAK HOCKEY</div>
       <div class="subtitle">NHL-style ice hockey</div>
+      <div style="margin-top:10px;color:var(--muted);font-size:13px">3D · 32 teams · single player vs bot</div>
       <div class="menu-buttons">
-        <button class="btn" id="btnPlay">Play Match</button>
-        <button class="btn ghost" id="btnSettings">Settings</button>
-        <button class="btn ghost" id="btnCredits">Credits</button>
+        <button class="btn" id="btnPlay" style="width:100%;max-width:280px">Play Match</button>
+        <button class="btn ghost" id="btnSettings" style="width:100%;max-width:280px">Settings</button>
+        <button class="btn ghost" id="btnCredits" style="width:100%;max-width:280px">Credits</button>
       </div>
     </div>
   </div>
 
   <!-- Team select -->
   <div id="teamselect" class="overlay hidden">
-    <div class="card" style="width:min(900px,94vw)">
-      <div class="title" style="font-size:28px">Select Teams</div>
-      <div class="row" style="margin-top:14px;justify-content:space-between">
-        <div>
-          <div class="label">Your Team</div>
-          <div id="youPick" style="font-weight:700;color:var(--accent)">—</div>
+    <div class="glass" style="width:min(960px,95vw);padding:28px 30px;max-height:92vh;overflow:auto">
+      <div class="title md">Select Teams</div>
+      <div class="row" style="margin-top:12px;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div id="youLogo" style="width:44px;height:44px"></div>
+          <div><div class="label">Your Team</div><div id="youPick" style="font-weight:800;color:var(--accent);font-size:15px">—</div></div>
         </div>
-        <div>
-          <div class="label">Opponent (BOT)</div>
-          <div id="botPick" style="font-weight:700;color:var(--accent2)">—</div>
+        <div class="vs-text" style="font-size:22px">VS</div>
+        <div style="display:flex;align-items:center;gap:12px;flex-direction:row-reverse;text-align:right">
+          <div id="botLogo" style="width:44px;height:44px"></div>
+          <div><div class="label">Opponent (BOT)</div><div id="botPick" style="font-weight:800;color:var(--accent2);font-size:15px">—</div></div>
         </div>
       </div>
-      <div class="label" style="margin-top:14px">Teams</div>
+      <input class="search" id="teamSearch" placeholder="Search teams..." />
       <div class="team-grid" id="teamGrid"></div>
-      <div class="row" style="margin-top:16px;justify-content:flex-end">
+      <div class="row" style="margin-top:16px;justify-content:flex-end;gap:10px">
         <button class="btn ghost" id="btnBackMenu">Back</button>
         <button class="btn" id="btnStartMatch" disabled>Start Match</button>
       </div>
-      <div style="font-size:11px;color:var(--muted);margin-top:8px">Click a team to set as yours, then click another to set as opponent. Click same to deselect.</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px">Click to set your team, click another for opponent. Click selected to deselect.</div>
     </div>
   </div>
 
   <!-- Match loading -->
   <div id="matchloading" class="overlay hidden">
-    <div class="title" id="mlTitle" style="font-size:30px">MATCHUP</div>
-    <div class="subtitle" id="mlSub">Loading rink</div>
-    <div class="progress-wrap"><div class="progress" id="mlProg"></div></div>
+    <div class="glass" style="padding:40px 48px;text-align:center;max-width:92vw">
+      <div class="vs-wrap">
+        <div class="vs-team"><div class="vs-logo" id="mlYouLogo"></div><div class="vs-name" id="mlYouName"></div><div class="vs-city" id="mlYouCity"></div></div>
+        <div class="vs-text">VS</div>
+        <div class="vs-team"><div class="vs-logo" id="mlBotLogo"></div><div class="vs-name" id="mlBotName"></div><div class="vs-city" id="mlBotCity"></div></div>
+      </div>
+      <div class="progress-wrap"><div class="progress" id="mlProg"></div></div>
+      <div class="loading-text" id="mlText">Preparing ice...</div>
+    </div>
   </div>
 
   <!-- HUD -->
   <div id="hud" class="hidden">
     <div class="scoreboard">
       <div class="team-score">
-        <div class="team-logo" id="logoYou">—</div>
-        <div>
-          <div style="font-size:12px;color:var(--muted)" id="nameYou">You</div>
-          <div class="score-num" id="scoreYou">0</div>
-        </div>
+        <div class="team-logo-hud" id="logoYou"></div>
+        <div><div style="font-size:11px;color:var(--muted)" id="nameYou">You</div><div class="score-num" id="scoreYou">0</div></div>
       </div>
       <div style="text-align:center">
         <div class="period" id="period">PERIOD 1</div>
         <div class="timer" id="timer">01:00</div>
       </div>
       <div class="team-score">
-        <div>
-          <div style="font-size:12px;color:var(--muted);text-align:right" id="nameBot">Bot</div>
-          <div class="score-num" id="scoreBot">0</div>
-        </div>
-        <div class="team-logo" id="logoBot">—</div>
+        <div style="text-align:right"><div style="font-size:11px;color:var(--muted)" id="nameBot">Bot</div><div class="score-num" id="scoreBot">0</div></div>
+        <div class="team-logo-hud" id="logoBot"></div>
       </div>
     </div>
   </div>
   <div id="hint" class="controls-hint hidden">WASD move · Mouse aim · LMB shoot · RMB pass · Shift sprint · Tab switch · Esc pause</div>
 
+  <!-- Mobile controls -->
+  <div id="mobileControls">
+    <div class="joy-base" id="joyBase"><div class="joy-knob" id="joyKnob"></div></div>
+    <div class="m-btns">
+      <div class="m-btn shoot" id="mShoot">SHOOT</div>
+      <div class="m-btn" id="mPass">PASS</div>
+      <div class="m-btn sprint" id="mSprint">SPRINT</div>
+      <div class="m-btn" id="mSwitch">SWITCH</div>
+    </div>
+  </div>
+
   <!-- Pause -->
   <div id="pause" class="overlay hidden">
     <div class="pause-menu">
-      <div style="font-size:24px;font-weight:800;margin-bottom:16px">PAUSED</div>
-      <div class="menu-buttons">
+      <div style="font-size:22px;font-weight:800;margin-bottom:16px;letter-spacing:2px">PAUSED</div>
+      <div class="menu-buttons" style="margin-top:12px">
         <button class="btn" id="btnResume">Resume</button>
         <button class="btn ghost" id="btnQuitMatch">Quit to Menu</button>
       </div>
@@ -181,36 +231,93 @@ const TEAMS = [
  {id:'VGK',name:'Vegas Golden Knights',city:'Vegas',p:0x333F42,s:0xB4975A},
  {id:'WSH',name:'Washington Capitals',city:'Washington',p:0x041E42,s:0xC8102E},
  {id:'WPG',name:'Winnipeg Jets',city:'Winnipeg',p:0x041E42,s:0x004C54},
- {id:'NHL',name:'NHL All-Stars',city:'All-Star',p:0x1a1a2e,s:0xe94560}
 ];
+
+// generate logo data URL per team
+function makeLogo(team, size=128){
+  const c=document.createElement('canvas'); c.width=size; c.height=size;
+  const ctx=c.getContext('2d');
+  const p='#'+team.p.toString(16).padStart(6,'0');
+  const s='#'+team.s.toString(16).padStart(6,'0');
+  // outer shield
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(size/2, size*0.06);
+  ctx.quadraticCurveTo(size*0.92, size*0.12, size*0.88, size*0.45);
+  ctx.quadraticCurveTo(size*0.82, size*0.82, size/2, size*0.96);
+  ctx.quadraticCurveTo(size*0.18, size*0.82, size*0.12, size*0.45);
+  ctx.quadraticCurveTo(size*0.08, size*0.12, size/2, size*0.06);
+  ctx.closePath();
+  const g=ctx.createLinearGradient(0,0,size,size);
+  g.addColorStop(0,p); g.addColorStop(1,s);
+  ctx.fillStyle=g; ctx.fill();
+  ctx.lineWidth=size*0.04; ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.stroke();
+  // inner
+  ctx.beginPath();
+  ctx.moveTo(size/2, size*0.18);
+  ctx.quadraticCurveTo(size*0.78, size*0.24, size*0.76, size*0.48);
+  ctx.quadraticCurveTo(size*0.72, size*0.72, size/2, size*0.84);
+  ctx.quadraticCurveTo(size*0.28, size*0.72, size*0.24, size*0.48);
+  ctx.quadraticCurveTo(size*0.22, size*0.24, size/2, size*0.18);
+  ctx.closePath();
+  ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fill();
+  // abbreviation
+  ctx.fillStyle='#fff';
+  ctx.font=`900 ${size*0.34}px "Segoe UI",system-ui,sans-serif`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=6;
+  ctx.fillText(team.id, size/2, size*0.52);
+  ctx.restore();
+  return c.toDataURL();
+}
+TEAMS.forEach(t=> t.logo = makeLogo(t));
 
 // ---------------- STATE ----------------
 const state = {
   scene:null,camera:null,renderer:null,clock:new THREE.Clock(),
   rink:null,players:[],puck:null,goalies:[],
-  controlled:null, // player index on user team
+  controlled:null,
   userTeam:null, botTeam:null,
   score:{you:0,bot:0},
   period:1, timeLeft:60, periodLength:60, maxGoals:5,
   running:false, paused:false,
   mouse:new THREE.Vector2(), raycaster:new THREE.Raycaster(),
   keys:{}, lastShot:0, lastPass:0,
-  puckCarrier:null, // player
+  puckCarrier:null,
   icePlane:new THREE.Plane(new THREE.Vector3(0,1,0),0),
+  joy:{x:0,z:0}, sprint:false,
+  isMobile: ('ontouchstart' in window) || navigator.maxTouchPoints>0,
 };
-
 const RINK = { L:60, W:26, boardH:1.2, goalW:6, goalD:1.5 };
 
-// ---------------- DOM ----------------
 const $ = id => document.getElementById(id);
 function show(id){$(id).classList.remove('hidden')}
 function hide(id){$(id).classList.add('hidden')}
 
-// ---------------- LOADING ----------------
-function setProgress(p,txt){ $('prog').style.width=p+'%'; if(txt)$('loadtext').textContent=txt; }
-function setMLProgress(p){ $('mlProg').style.width=p+'%'; }
+// ---------------- BG PARTICLES ----------------
+const bgCanvas = document.getElementById('bgCanvas');
+const bgCtx = bgCanvas.getContext('2d');
+let particles=[];
+function resizeBg(){ bgCanvas.width=window.innerWidth; bgCanvas.height=window.innerHeight; }
+function initParticles(){
+  particles=[];
+  for(let i=0;i<90;i++) particles.push({x:Math.random()*bgCanvas.width,y:Math.random()*bgCanvas.height,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.6+.4,a:Math.random()*.6+.2});
+}
+function drawBg(){
+  bgCtx.clearRect(0,0,bgCanvas.width,bgCanvas.height);
+  for(const p of particles){
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>bgCanvas.width) p.vx*=-1;
+    if(p.y<0||p.y>bgCanvas.height) p.vy*=-1;
+    bgCtx.beginPath(); bgCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    bgCtx.fillStyle=`rgba(79,209,255,${p.a})`; bgCtx.fill();
+  }
+  requestAnimationFrame(drawBg);
+}
+window.addEventListener('resize', resizeBg);
+resizeBg(); initParticles(); drawBg();
 
-// ---------------- INIT THREE ----------------
+// ---------------- THREE INIT ----------------
 function initThree(){
   const canvas = $('c');
   state.renderer = new THREE.WebGLRenderer({canvas,antialias:true});
@@ -219,40 +326,35 @@ function initThree(){
   state.renderer.shadowMap.enabled = true;
   state.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   state.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  state.renderer.toneMappingExposure = 1.1;
+  state.renderer.toneMappingExposure = 1.15;
   state.scene = new THREE.Scene();
-  state.scene.background = new THREE.Color(0x050a18);
-  state.scene.fog = new THREE.Fog(0x050a18, 60, 140);
-  state.camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 500);
+  state.scene.background = new THREE.Color(0x03081a);
+  state.scene.fog = new THREE.Fog(0x03081a, 70, 160);
+  state.camera = new THREE.PerspectiveCamera(42, window.innerWidth/window.innerHeight, 0.1, 500);
   state.camera.position.set(0, 34, 46);
   state.camera.lookAt(0,0,0);
   window.addEventListener('resize', onResize);
 }
-
 function onResize(){
   state.camera.aspect = window.innerWidth/window.innerHeight;
   state.camera.updateProjectionMatrix();
   state.renderer.setSize(window.innerWidth,window.innerHeight);
 }
 
-// ---------------- LIGHTING ----------------
 function addLights(){
-  const amb = new THREE.AmbientLight(0x8aa8ff, 0.55);
-  state.scene.add(amb);
-  const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x0a1a3a, 0.6);
-  state.scene.add(hemi);
-  // arena spots
-  const positions = [[-20,28,0],[20,28,0],[0,28,-18],[0,28,18]];
+  state.scene.add(new THREE.AmbientLight(0x8aa8ff, 0.5));
+  state.scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x0a1a3a, 0.65));
+  const positions = [[-22,30,0],[22,30,0],[0,30,-20],[0,30,20]];
   positions.forEach(([x,y,z])=>{
-    const spot = new THREE.SpotLight(0xffffff, 1.6, 120, Math.PI/6, 0.4, 1.2);
+    const spot = new THREE.SpotLight(0xffffff, 1.8, 130, Math.PI/5, 0.35, 1.1);
     spot.position.set(x,y,z);
     spot.target.position.set(0,0,0);
     spot.castShadow = true;
     spot.shadow.mapSize.set(2048,2048);
-    spot.shadow.camera.near=1; spot.shadow.camera.far=80;
+    spot.shadow.camera.near=1; spot.shadow.camera.far=90;
     state.scene.add(spot); state.scene.add(spot.target);
   });
-  const dir = new THREE.DirectionalLight(0xffffff,0.35);
+  const dir = new THREE.DirectionalLight(0xffffff,0.3);
   dir.position.set(0,40,0); dir.castShadow=true;
   state.scene.add(dir);
 }
@@ -261,57 +363,42 @@ function addLights(){
 function makeIceTexture(){
   const c = document.createElement('canvas'); c.width=2048; c.height=1024;
   const ctx = c.getContext('2d');
-  // base ice
   const g = ctx.createLinearGradient(0,0,c.width,c.height);
-  g.addColorStop(0,'#eaf4ff'); g.addColorStop(0.5,'#dcecff'); g.addColorStop(1,'#e6f0ff');
+  g.addColorStop(0,'#eef6ff'); g.addColorStop(0.5,'#dcecff'); g.addColorStop(1,'#e8f2ff');
   ctx.fillStyle=g; ctx.fillRect(0,0,c.width,c.height);
-  // noise speckles
-  for(let i=0;i<8000;i++){
+  for(let i=0;i<12000;i++){
     const x=Math.random()*c.width, y=Math.random()*c.height;
-    ctx.fillStyle=`rgba(255,255,255,${Math.random()*0.4})`;
+    ctx.fillStyle=`rgba(255,255,255,${Math.random()*0.35})`;
     ctx.fillRect(x,y,2,2);
   }
-  // rink markings (scale: width=c.width length, height=c.height width)
+  // center logo
+  ctx.save(); ctx.translate(c.width/2,c.height/2);
+  ctx.fillStyle='rgba(30,80,200,0.18)';
+  ctx.font='bold 110px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('PEAK',0,-50); ctx.fillText('HOCKEY',0,60);
+  ctx.restore();
+  // markings
   ctx.strokeStyle='rgba(200,30,30,0.85)'; ctx.lineWidth=6;
-  // center line
   ctx.beginPath(); ctx.moveTo(c.width/2,0); ctx.lineTo(c.width/2,c.height); ctx.stroke();
-  // center circle
-  ctx.beginPath(); ctx.arc(c.width/2,c.height/2,120,0,Math.PI*2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(c.width/2,c.height/2,6,0,Math.PI*2); ctx.fillStyle='rgba(200,30,30,0.85)'; ctx.fill();
-  // blue lines
-  ctx.strokeStyle='rgba(30,80,200,0.9)'; ctx.lineWidth=8;
-  const blueX1 = c.width*0.3, blueX2 = c.width*0.7;
-  ctx.beginPath(); ctx.moveTo(blueX1,0); ctx.lineTo(blueX1,c.height); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(blueX2,0); ctx.lineTo(blueX2,c.height); ctx.stroke();
-  // faceoff dots & circles
+  ctx.beginPath(); ctx.arc(c.width/2,c.height/2,130,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(c.width/2,c.height/2,8,0,Math.PI*2); ctx.fillStyle='rgba(200,30,30,0.9)'; ctx.fill();
+  ctx.strokeStyle='rgba(30,80,200,0.95)'; ctx.lineWidth=9;
+  const b1=c.width*0.3, b2=c.width*0.7;
+  ctx.beginPath(); ctx.moveTo(b1,0); ctx.lineTo(b1,c.height); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(b2,0); ctx.lineTo(b2,c.height); ctx.stroke();
   ctx.strokeStyle='rgba(200,30,30,0.7)'; ctx.lineWidth=4;
-  const dots = [
-    [blueX1*0.5, c.height*0.25],[blueX1*0.5, c.height*0.75],
-    [c.width-blueX1*0.5, c.height*0.25],[c.width-blueX1*0.5, c.height*0.75],
-    [blueX1*0.5?0:0,0]
-  ];
-  // end zone faceoff circles
-  const endCenters = [c.width*0.12, c.width*0.88];
-  endCenters.forEach(ec=>{
-    [c.height*0.22, c.height*0.78].forEach(yc=>{
-      ctx.beginPath(); ctx.arc(ec,yc,90,0,Math.PI*2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(ec,yc,6,0,Math.PI*2); ctx.fillStyle='rgba(200,30,30,0.85)'; ctx.fill();
-    });
+  [[b1*0.45, c.height*0.22],[b1*0.45,c.height*0.78],[c.width-b1*0.45,c.height*0.22],[c.width-b1*0.45,c.height*0.78]].forEach(([x,y])=>{
+    ctx.beginPath(); ctx.arc(x,y,95,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2); ctx.fillStyle='rgba(200,30,30,0.9)'; ctx.fill();
   });
-  // goal creases (semicircles)
-  ctx.strokeStyle='rgba(0,120,220,0.6)'; ctx.lineWidth=4;
-  endCenters.forEach(ec=>{
+  // creases
+  ctx.strokeStyle='rgba(0,120,220,0.65)'; ctx.lineWidth=4;
+  [[b1*0.45,c.height/2],[c.width-b1*0.45,c.height/2]].forEach(([x,cy])=>{
     ctx.beginPath();
-    const r=60; const cx=ec; const cy=c.height/2;
-    if(ec < c.width/2){ ctx.arc(cx,cy,r,-Math.PI/2,Math.PI/2); }
-    else { ctx.arc(cx,cy,r,Math.PI/2,Math.PI*1.5); }
+    if(x<c.width/2) ctx.arc(x,cy,70,-Math.PI/2,Math.PI/2);
+    else ctx.arc(x,cy,70,Math.PI/2,Math.PI*1.5);
     ctx.stroke();
   });
-  // center logo text
-  ctx.fillStyle='rgba(30,80,200,0.35)';
-  ctx.font='bold 90px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('PEAK', c.width/2, c.height/2-40);
-  ctx.fillText('HOCKEY', c.width/2, c.height/2+40);
   const tex = new THREE.CanvasTexture(c);
   tex.anisotropy = 8;
   return tex;
@@ -321,38 +408,36 @@ function makeIceTexture(){
 function buildRink(){
   const g = new THREE.Group();
   const iceTex = makeIceTexture();
-  const ice = new THREE.Mesh(new THREE.PlaneGeometry(RINK.L, RINK.W), new THREE.MeshStandardMaterial({map:iceTex, roughness:0.35, metalness:0.05}));
+  const ice = new THREE.Mesh(new THREE.PlaneGeometry(RINK.L, RINK.W), new THREE.MeshStandardMaterial({map:iceTex, roughness:0.3, metalness:0.05}));
   ice.rotation.x = -Math.PI/2; ice.receiveShadow=true; g.add(ice);
 
-  // boards
-  const boardMat = new THREE.MeshStandardMaterial({color:0xe8eef7, roughness:0.6});
-  const glassMat = new THREE.MeshStandardMaterial({color:0xaad4ff, transparent:true, opacity:0.25, roughness:0.1, metalness:0.1});
-  // long sides
+  const boardMat = new THREE.MeshStandardMaterial({color:0xf0f4fa, roughness:0.55});
+  const glassMat = new THREE.MeshStandardMaterial({color:0xb8dcff, transparent:true, opacity:0.22, roughness:0.05, metalness:0.15});
   const sideGeom = new THREE.BoxGeometry(RINK.L, RINK.boardH, 0.3);
   const topSide = new THREE.Mesh(sideGeom, boardMat); topSide.position.set(0,RINK.boardH/2,-RINK.W/2-0.15); topSide.castShadow=true; g.add(topSide);
   const botSide = new THREE.Mesh(sideGeom, boardMat); botSide.position.set(0,RINK.boardH/2,RINK.W/2+0.15); g.add(botSide);
-  // glass
-  const glassGeom = new THREE.BoxGeometry(RINK.L, 2.2, 0.08);
-  const tg = new THREE.Mesh(glassGeom, glassMat); tg.position.set(0,RINK.boardH+1.1,-RINK.W/2-0.15); g.add(tg);
-  const bg = new THREE.Mesh(glassGeom, glassMat); bg.position.set(0,RINK.boardH+1.1,RINK.W/2+0.15); g.add(bg);
-  // end boards
+  const glassGeom = new THREE.BoxGeometry(RINK.L, 2.4, 0.08);
+  const tg = new THREE.Mesh(glassGeom, glassMat); tg.position.set(0,RINK.boardH+1.2,-RINK.W/2-0.15); g.add(tg);
+  const bg = new THREE.Mesh(glassGeom, glassMat); bg.position.set(0,RINK.boardH+1.2,RINK.W/2+0.15); g.add(bg);
   const endGeom = new THREE.BoxGeometry(0.3, RINK.boardH, RINK.W);
   const leftEnd = new THREE.Mesh(endGeom, boardMat); leftEnd.position.set(-RINK.L/2-0.15,RINK.boardH/2,0); g.add(leftEnd);
   const rightEnd = new THREE.Mesh(endGeom, boardMat); rightEnd.position.set(RINK.L/2+0.15,RINK.boardH/2,0); g.add(rightEnd);
-  // end glass
-  const eg = new THREE.BoxGeometry(0.08, 2.2, RINK.W);
-  const leg = new THREE.Mesh(eg, glassMat); leg.position.set(-RINK.L/2-0.15,RINK.boardH+1.1,0); g.add(leg);
-  const reg = new THREE.Mesh(eg, glassMat); reg.position.set(RINK.L/2+0.15,RINK.boardH+1.1,0); g.add(reg);
+  const eg = new THREE.BoxGeometry(0.08, 2.4, RINK.W);
+  const leg = new THREE.Mesh(eg, glassMat); leg.position.set(-RINK.L/2-0.15,RINK.boardH+1.2,0); g.add(leg);
+  const reg = new THREE.Mesh(eg, glassMat); reg.position.set(RINK.L/2+0.15,RINK.boardH+1.2,0); g.add(reg);
 
-  // goals
-  buildGoal(g, -RINK.L/2+0.6, 1);
-  buildGoal(g, RINK.L/2-0.6, -1);
+  buildGoal(g, -RINK.L/2+0.7, 1);
+  buildGoal(g, RINK.L/2-0.7, -1);
 
-  // benches (decorative)
+  // benches
   const benchMat = new THREE.MeshStandardMaterial({color:0x1a3a6e});
-  const bench = new THREE.Mesh(new THREE.BoxGeometry(12,0.6,1.2), benchMat);
-  bench.position.set(0,0.3,-RINK.W/2-1.6); g.add(bench);
-  const bench2 = bench.clone(); bench2.position.set(0,0.3,RINK.W/2+1.6); g.add(bench2);
+  const bench = new THREE.Mesh(new THREE.BoxGeometry(14,0.6,1.4), benchMat);
+  bench.position.set(0,0.3,-RINK.W/2-1.8); g.add(bench);
+  const bench2 = bench.clone(); bench2.position.set(0,0.3,RINK.W/2+1.8); g.add(bench2);
+
+  // jumbotron above center
+  const jb = new THREE.Mesh(new THREE.BoxGeometry(6,1.2,0.2), new THREE.MeshStandardMaterial({color:0x111111, emissive:0x2244aa, emissiveIntensity:0.4}));
+  jb.position.set(0,9,0); g.add(jb);
 
   state.scene.add(g);
   state.rink = g;
@@ -362,22 +447,18 @@ function buildGoal(parent, x, dir){
   const g = new THREE.Group(); g.position.set(x,0,0);
   const postMat = new THREE.MeshStandardMaterial({color:0xff3333, metalness:0.6, roughness:0.3});
   const crossMat = new THREE.MeshStandardMaterial({color:0xffffff, metalness:0.4});
-  const r = 0.08;
-  // posts
-  const postGeom = new THREE.CylinderGeometry(r,r,2.4,12);
-  const leftPost = new THREE.Mesh(postGeom, postMat); leftPost.position.set(0,1.2, RINK.goalW/2); g.add(leftPost);
-  const rightPost = new THREE.Mesh(postGeom, postMat); rightPost.position.set(0,1.2,-RINK.goalW/2); g.add(rightPost);
-  // crossbar
+  const r = 0.09;
+  const postGeom = new THREE.CylinderGeometry(r,r,2.5,12);
+  const leftPost = new THREE.Mesh(postGeom, postMat); leftPost.position.set(0,1.25, RINK.goalW/2); g.add(leftPost);
+  const rightPost = new THREE.Mesh(postGeom, postMat); rightPost.position.set(0,1.25,-RINK.goalW/2); g.add(rightPost);
   const crossGeom = new THREE.CylinderGeometry(r,r,RINK.goalW,12);
-  const cross = new THREE.Mesh(crossGeom, crossMat); cross.rotation.x=Math.PI/2; cross.position.set(0,2.4,0); g.add(cross);
-  // back net (simple plane mesh)
-  const netMat = new THREE.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:0.35, side:THREE.DoubleSide, wireframe:true});
-  const net = new THREE.Mesh(new THREE.PlaneGeometry(RINK.goalD, 2.4, 8, 6), netMat);
-  net.position.set(dir>0? -RINK.goalD/2 : RINK.goalD/2, 1.2, 0);
+  const cross = new THREE.Mesh(crossGeom, crossMat); cross.rotation.x=Math.PI/2; cross.position.set(0,2.5,0); g.add(cross);
+  const netMat = new THREE.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:0.4, side:THREE.DoubleSide, wireframe:true});
+  const net = new THREE.Mesh(new THREE.PlaneGeometry(RINK.goalD, 2.5, 10, 7), netMat);
+  net.position.set(dir>0? -RINK.goalD/2 : RINK.goalD/2, 1.25, 0);
   net.rotation.y = dir>0? -Math.PI/2 : Math.PI/2;
   g.add(net);
-  // goal line
-  const gl = new THREE.Mesh(new THREE.PlaneGeometry(0.15, RINK.goalW+0.4), new THREE.MeshBasicMaterial({color:0xff0000}));
+  const gl = new THREE.Mesh(new THREE.PlaneGeometry(0.18, RINK.goalW+0.5), new THREE.MeshBasicMaterial({color:0xff2222}));
   gl.rotation.x=-Math.PI/2; gl.position.set(0,0.01,0); g.add(gl);
   parent.add(g);
 }
@@ -385,42 +466,38 @@ function buildGoal(parent, x, dir){
 // ---------------- PLAYER ----------------
 function makePlayerMesh(team, number){
   const g = new THREE.Group();
-  const jerseyColor = team.p; // home primary
+  const jerseyColor = team.p;
   const skin = 0xf2c9a0;
-  // skates
   const skateMat = new THREE.MeshStandardMaterial({color:0x111111, metalness:0.5, roughness:0.4});
   const skateL = new THREE.Mesh(new THREE.BoxGeometry(0.5,0.15,0.9), skateMat); skateL.position.set(-0.25,0.08,0.1); g.add(skateL);
   const skateR = new THREE.Mesh(new THREE.BoxGeometry(0.5,0.15,0.9), skateMat); skateR.position.set(0.25,0.08,0.1); g.add(skateR);
-  // legs
   const legMat = new THREE.MeshStandardMaterial({color:0x1a1a1a});
   const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.14,0.7,12), legMat); legL.position.set(-0.25,0.5,0); g.add(legL);
   const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.14,0.7,12), legMat); legR.position.set(0.25,0.5,0); g.add(legR);
-  // torso jersey
-  const jerMat = new THREE.MeshStandardMaterial({color:jerseyColor, roughness:0.7});
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32,0.7,8,16), jerMat); torso.position.set(0,1.35,0); g.add(torso);
-  // arms
+  const jerMat = new THREE.MeshStandardMaterial({color:jerseyColor, roughness:0.65});
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34,0.75,8,16), jerMat); torso.position.set(0,1.4,0); g.add(torso);
   const armMat = jerMat;
-  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.12,0.55,6,10), armMat); armL.position.set(-0.45,1.35,0); armL.rotation.z=0.3; g.add(armL);
-  const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.12,0.55,6,10), armMat); armR.position.set(0.45,1.35,0); armR.rotation.z=-0.3; g.add(armR);
-  // head
+  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.13,0.55,6,10), armMat); armL.position.set(-0.46,1.4,0); armL.rotation.z=0.35; g.add(armL);
+  const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.13,0.55,6,10), armMat); armR.position.set(0.46,1.4,0); armR.rotation.z=-0.35; g.add(armR);
   const headMat = new THREE.MeshStandardMaterial({color:skin, roughness:0.6});
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22,16,12), headMat); head.position.set(0,2.05,0); g.add(head);
-  // helmet
-  const helmMat = new THREE.MeshStandardMaterial({color:team.s, roughness:0.5, metalness:0.2});
-  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.24,16,12,0,Math.PI*2,0,Math.PI/2+0.2), helmMat);
-  helm.position.set(0,2.12,0); g.add(helm);
-  // stick
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.23,16,12), headMat); head.position.set(0,2.1,0); g.add(head);
+  const helmMat = new THREE.MeshStandardMaterial({color:team.s, roughness:0.45, metalness:0.25});
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.25,16,12,0,Math.PI*2,0,Math.PI/2+0.25), helmMat);
+  helm.position.set(0,2.18,0); g.add(helm);
+  // cage
+  const cage = new THREE.Mesh(new THREE.TorusGeometry(0.18,0.02,8,24), new THREE.MeshStandardMaterial({color:0xcccccc, metalness:0.8}));
+  cage.position.set(0,2.1,0.18); cage.rotation.x=Math.PI/2; g.add(cage);
   const stickMat = new THREE.MeshStandardMaterial({color:0xd9c7a3, roughness:0.8});
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,1.6,8), stickMat);
-  shaft.position.set(0.35,0.9,-0.7); shaft.rotation.x=-0.6; g.add(shaft);
-  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.04,0.45), new THREE.MeshStandardMaterial({color:0x111111}));
-  blade.position.set(0.35,0.15,-1.35); g.add(blade);
-  // number (sprite)
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,1.7,8), stickMat);
+  shaft.position.set(0.36,0.9,-0.75); shaft.rotation.x=-0.6; g.add(shaft);
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.04,0.5), new THREE.MeshStandardMaterial({color:0x111111}));
+  blade.position.set(0.36,0.16,-1.45); g.add(blade);
+  // number
   const cnv = document.createElement('canvas'); cnv.width=64; cnv.height=64;
   const cx = cnv.getContext('2d'); cx.fillStyle='#fff'; cx.font='bold 40px sans-serif'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(String(number),32,32);
   const numTex = new THREE.CanvasTexture(cnv);
-  const numMat = new THREE.SpriteMaterial({map:numTex, transparent:true});
-  const numSprite = new THREE.Sprite(numMat); numSprite.position.set(0,2.5,0); numSprite.scale.set(0.6,0.6,1); g.add(numSprite);
+  const numSprite = new THREE.Sprite(new THREE.SpriteMaterial({map:numTex, transparent:true}));
+  numSprite.position.set(0,2.6,0); numSprite.scale.set(0.7,0.7,1); g.add(numSprite);
 
   g.castShadow=true;
   g.traverse(o=>{ if(o.isMesh){o.castShadow=true;o.receiveShadow=true;} });
@@ -429,53 +506,38 @@ function makePlayerMesh(team, number){
 
 function makeGoalieMesh(team){
   const g = makePlayerMesh(team, 30);
-  // bigger pads
   const padMat = new THREE.MeshStandardMaterial({color:team.s, roughness:0.6});
-  const padL = new THREE.Mesh(new THREE.BoxGeometry(0.25,0.9,0.15), padMat); padL.position.set(-0.45,0.45,0.1); g.add(padL);
-  const padR = new THREE.Mesh(new THREE.BoxGeometry(0.25,0.9,0.15), padMat); padR.position.set(0.45,0.45,0.1); g.add(padR);
+  const padL = new THREE.Mesh(new THREE.BoxGeometry(0.28,1.0,0.18), padMat); padL.position.set(-0.48,0.5,0.1); g.add(padL);
+  const padR = new THREE.Mesh(new THREE.BoxGeometry(0.28,1.0,0.18), padMat); padR.position.set(0.48,0.5,0.1); g.add(padR);
+  const blocker = new THREE.Mesh(new THREE.BoxGeometry(0.35,0.5,0.12), padMat); blocker.position.set(0.5,1.3,-0.3); g.add(blocker);
   return g;
 }
 
-// ---------------- PLAYER OBJECT ----------------
-function createPlayer(team, number, x, z, isGoalie, side){
+function createPlayer(team, number, x, z, isGoalie){
   const mesh = isGoalie ? makeGoalieMesh(team) : makePlayerMesh(team, number);
   mesh.position.set(x,0,z);
   state.scene.add(mesh);
   return {
-    team, number, isGoalie, side, // side: +1 user defends -x? we'll set
+    team, number, isGoalie,
     mesh, pos:mesh.position, vel:new THREE.Vector3(),
-    speed: isGoalie?0: (isGoalie?0:6.5),
-    sprint:9.5,
-    hasPuck:false,
-    aiTarget:new THREE.Vector3(),
-    radius:0.5
+    speed: isGoalie?0:6.2, sprint:9.0,
+    hasPuck:false, aiVel:new THREE.Vector3(),
+    radius:0.5, target:new THREE.Vector3(x,0,z)
   };
 }
 
 function setupPlayers(){
-  // clear
   state.players.forEach(p=>state.scene.remove(p.mesh));
   state.players=[]; state.goalies=[];
   const ut = state.userTeam, bt = state.botTeam;
-  // user team defends left goal (x negative), attacks right
-  const userSide = -1; // defends -x
-  // layout: goalie at own goal, 2 D, 3 F
-  const userGoalX = -RINK.L/2+2;
-  const botGoalX = RINK.L/2-2;
-  const nums = [1,2,3,4,5,6];
-  // user
-  state.players.push(createPlayer(ut, 30, userGoalX, 0, true, userSide)); // goalie
-  state.goalies.push(state.players[state.players.length-1]);
-  const userSlots = [{x:-15,z:-4},{x:-15,z:4},{x:-5,z:-8},{x:-5,z:0},{x:-5,z:8}];
-  userSlots.forEach((s,i)=> state.players.push(createPlayer(ut, nums[i], s.x, s.z, false, userSide)));
-  // bot (defends right)
-  state.players.push(createPlayer(bt, 30, botGoalX, 0, true, 1));
-  state.goalies.push(state.players[state.players.length-1]);
-  const botSlots = [{x:15,z:-4},{x:15,z:4},{x:5,z:-8},{x:5,z:0},{x:5,z:8}];
-  botSlots.forEach((s,i)=> state.players.push(createPlayer(bt, nums[i], s.x, s.z, false, 1)));
+  // user defends left
+  state.players.push(createPlayer(ut, 30, -27, 0, true)); state.goalies.push(state.players[state.players.length-1]);
+  [{x:-18,z:-5},{x:-18,z:5},{x:-8,z:-8},{x:-8,z:0},{x:-8,z:8}].forEach((s,i)=> state.players.push(createPlayer(ut, [4,6,9,11,22][i], s.x, s.z, false)));
+  // bot defends right
+  state.players.push(createPlayer(bt, 30, 27, 0, true)); state.goalies.push(state.players[state.players.length-1]);
+  [{x:18,z:-5},{x:18,z:5},{x:8,z:-8},{x:8,z:0},{x:8,z:8}].forEach((s,i)=> state.players.push(createPlayer(bt, [4,6,9,11,22][i], s.x, s.z, false)));
 }
 
-// ---------------- PUCK ----------------
 function createPuck(){
   if(state.puck) state.scene.remove(state.puck.mesh);
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,0.12,24), new THREE.MeshStandardMaterial({color:0x111111, metalness:0.6, roughness:0.3}));
@@ -496,7 +558,6 @@ function switchPlayer(){
   if(!state.running) return;
   const userPlayers = state.players.filter(p=>p.team===state.userTeam && !p.isGoalie);
   if(userPlayers.length===0) return;
-  // pick nearest to puck not current
   let best=null,bestD=Infinity;
   for(const p of userPlayers){
     if(p===state.controlled) continue;
@@ -507,167 +568,159 @@ function switchPlayer(){
 }
 
 // ---------------- GAME LOGIC ----------------
-function isUserTeam(p){ return p.team===state.userTeam; }
-
-function getPlayerSpeed(p){
-  const sprint = state.keys['ShiftLeft']||state.keys['ShiftRight'];
-  return sprint ? p.sprint : p.speed;
-}
-
 function updatePlayerMovement(p, dt){
   if(p.isGoalie){ updateGoalie(p,dt); return; }
+  const isUser = p.team===state.userTeam;
+  const controlled = (p===state.controlled);
   let ix=0, iz=0;
-  if(p===state.controlled){
-    if(state.keys['KeyW']) iz -= 1;
-    if(state.keys['KeyS']) iz += 1;
-    if(state.keys['KeyA']) ix -= 1;
-    if(state.keys['KeyD']) ix += 1;
-  } else if(p.team===state.userTeam){
-    // simple support AI: drift toward own position slot-ish
-    // just friction
-  }
-  // AI for bot team and non-controlled user teammates
-  if(p.team===state.botTeam || (p.team===state.userTeam && p!==state.controlled)){
-    runAI(p,dt);
-    // AI sets target velocity via p.aiVel
-    if(p.aiVel){ p.vel.lerp(p.aiVel, Math.min(1,dt*6)); }
-  } else {
+  if(controlled){
+    if(state.isMobile){
+      ix = state.joy.x; iz = state.joy.z;
+    } else {
+      if(state.keys['KeyW']) iz -= 1;
+      if(state.keys['KeyS']) iz += 1;
+      if(state.keys['KeyA']) ix -= 1;
+      if(state.keys['KeyD']) ix += 1;
+    }
     const len = Math.hypot(ix,iz);
     if(len>0){ ix/=len; iz/=len; }
-    const sp = getPlayerSpeed(p);
+    const sprint = state.isMobile ? state.sprint : (state.keys['ShiftLeft']||state.keys['ShiftRight']);
+    const sp = sprint ? p.sprint : p.speed;
     const target = new THREE.Vector3(ix*sp,0,iz*sp);
-    p.vel.lerp(target, Math.min(1,dt*10));
+    p.vel.lerp(target, Math.min(1,dt*12));
+  } else {
+    runAI(p,dt);
+    const sp = p.speed*0.9;
+    const dir = p.target.clone().sub(p.pos); dir.y=0;
+    const d = dir.length();
+    if(d>0.4){ dir.normalize(); p.vel.lerp(dir.multiplyScalar(Math.min(sp,d*2)), Math.min(1,dt*6)); }
+    else { p.vel.multiplyScalar(0.9); }
   }
   // friction
-  p.vel.x *= Math.pow(0.85, dt*60);
-  p.vel.z *= Math.pow(0.85, dt*60);
-  // clamp
-  const sp = getPlayerSpeed(p);
+  p.vel.x *= Math.pow(0.88, dt*60);
+  p.vel.z *= Math.pow(0.88, dt*60);
+  const sprint = state.isMobile ? state.sprint : (state.keys['ShiftLeft']||state.keys['ShiftRight']);
+  const sp = (controlled && sprint) ? p.sprint : p.speed;
   const h = Math.hypot(p.vel.x,p.vel.z);
   if(h>sp){ p.vel.x=p.vel.x/h*sp; p.vel.z=p.vel.z/h*sp; }
   p.pos.x += p.vel.x*dt;
   p.pos.z += p.vel.z*dt;
-  // keep in rink
-  const margin = 1.2;
+  const margin = 1.1;
   p.pos.x = Math.max(-RINK.L/2+margin, Math.min(RINK.L/2-margin, p.pos.x));
   p.pos.z = Math.max(-RINK.W/2+margin, Math.min(RINK.W/2-margin, p.pos.z));
-  // face direction
-  if(h>0.5){
+  if(h>0.4){
     const ang = Math.atan2(p.vel.x, p.vel.z);
     p.mesh.rotation.y = ang;
   }
-  // puck carry
   if(p.hasPuck){
-    const carryPos = p.pos.clone().add(new THREE.Vector3(0,0.1,-0.9).applyAxisAngle(new THREE.Vector3(0,1,0), p.mesh.rotation.y));
-    // place puck in front of skater
-    state.puck.pos.x = p.pos.x + Math.sin(p.mesh.rotation.y)*0.9;
-    state.puck.pos.z = p.pos.z + Math.cos(p.mesh.rotation.y)*0.9;
+    state.puck.pos.x = p.pos.x + Math.sin(p.mesh.rotation.y)*0.95;
+    state.puck.pos.z = p.pos.z + Math.cos(p.mesh.rotation.y)*0.95;
     state.puck.pos.y = 0.06;
     state.puck.vel.set(0,0,0);
   }
 }
 
 function updateGoalie(p,dt){
-  // stay near own goal
-  const defendsRight = p.side > 0;
-  const goalX = defendsRight ? RINK.L/2-1.5 : -RINK.L/2+1.5;
-  // track puck x within crease
-  let targetZ = THREE.MathUtils.clamp(state.puck.pos.z, -RINK.goalW/2+0.5, RINK.goalW/2-0.5);
+  const defendsRight = p.pos.x > 0;
+  const goalX = defendsRight ? RINK.L/2-1.6 : -RINK.L/2+1.6;
+  let targetZ = THREE.MathUtils.clamp(state.puck.pos.z, -RINK.goalW/2+0.6, RINK.goalW/2-0.6);
   const target = new THREE.Vector3(goalX, 0, targetZ);
   const dir = target.clone().sub(p.pos); dir.y=0;
   const d = dir.length();
-  if(d>0.1){ dir.normalize(); p.vel.lerp(dir.multiplyScalar(4), Math.min(1,dt*8)); }
-  else p.vel.multiplyScalar(0.8);
+  if(d>0.08){ dir.normalize(); p.vel.lerp(dir.multiplyScalar(5), Math.min(1,dt*10)); }
+  else p.vel.multiplyScalar(0.7);
   p.pos.x += p.vel.x*dt; p.pos.z += p.vel.z*dt;
-  p.pos.x = THREE.MathUtils.clamp(p.pos.x, goalX-1.2, goalX+1.2);
-  p.pos.z = THREE.MathUtils.clamp(p.pos.z, -RINK.goalW/2+0.3, RINK.goalW/2-0.3);
+  p.pos.x = THREE.MathUtils.clamp(p.pos.x, goalX-1.4, goalX+1.4);
+  p.pos.z = THREE.MathUtils.clamp(p.pos.z, -RINK.goalW/2+0.4, RINK.goalW/2-0.4);
   p.mesh.rotation.y = defendsRight ? Math.PI/2 : -Math.PI/2;
-  // save attempt: if puck close, block (just push puck away)
   const dd = p.pos.distanceTo(state.puck.pos);
-  if(dd < 1.4 && !state.puckCarrier){
-    const away = state.puck.pos.clone().sub(p.pos); away.y=0; away.normalize();
-    state.puck.vel.copy(away.multiplyScalar(8));
-    state.puck.vel.y=0;
+  if(dd < 1.5 && !state.puckCarrier){
+    const away = state.puck.pos.clone().sub(p.pos); away.y=0; 
+    if(away.length()>0.01){ away.normalize(); state.puck.vel.copy(away.multiplyScalar(10)); }
   }
 }
 
 function runAI(p,dt){
   const isBot = p.team===state.botTeam;
-  // determine target
-  let target = p.aiTarget;
   const puck = state.puck.pos;
-  // nearest bot skater to puck chases
-  if(isBot){
-    const botSkaters = state.players.filter(q=>q.team===state.botTeam && !q.isGoalie);
-    let nearest = botSkaters.reduce((a,b)=> a.pos.distanceTo(puck) < b.pos.distanceTo(puck) ? a : b);
-    if(p===nearest){
-      // chase puck
-      target.copy(puck);
-    } else {
-      // support: go to offensive/defensive position
-      const defend = puck.x > 5 ? false : true; // if puck in bot half, defend? bot defends right goal, so if puck.x>0 bot defending
-      if(puck.x > 0){
-        // defend: position between puck and own goal
-        target.set(Math.max(5, puck.x-3), 0, puck.z*0.6);
-      } else {
-        // attack: spread
-        const idx = botSkaters.indexOf(p);
-        target.set(10 + (idx%3)*4, 0, (idx-2)*6);
-      }
+  const carrier = state.puckCarrier;
+  const weHave = carrier && carrier.team===p.team;
+  const theyHave = carrier && carrier.team!==p.team;
+  const skaters = state.players.filter(q=>q.team===p.team && !q.isGoalie);
+  const idx = skaters.indexOf(p);
+  let target = p.target;
+  // bot carrier logic
+  if(p.hasPuck){
+    const goalX = isBot ? RINK.L/2 : -RINK.L/2;
+    const toGoal = new THREE.Vector3(goalX-p.pos.x,0, -p.pos.z*0.3);
+    // shoot if close and aligned
+    const distToGoal = Math.abs(p.pos.x-goalX);
+    if(distToGoal < 16 && Math.abs(p.pos.z) < 5 && Date.now()-(state.lastAIShot||0) > 900){
+      state.lastAIShot = Date.now();
+      const dir = new THREE.Vector3(goalX-p.pos.x,0, -p.pos.z);
+      if(dir.length()>0.1){ dir.normalize(); releasePuck(p, dir.multiplyScalar(28)); }
     }
-  } else {
-    // user teammates AI: if user has puck, support; else defend
-    const userSkaters = state.players.filter(q=>q.team===state.userTeam && !q.isGoalie);
-    const nearest = userSkaters.reduce((a,b)=> a.pos.distanceTo(puck) < b.pos.distanceTo(puck) ? a : b);
-    if(p===nearest && state.puckCarrier && state.puckCarrier.team===state.botTeam){
-      target.copy(puck);
-    } else if(puck.x < 0){
-      // defend left: position between puck and own goal
-      target.set(Math.min(-5, puck.x+3), 0, puck.z*0.6);
-    } else {
-      // attack support
-      const idx = userSkaters.indexOf(p);
-      target.set(-10 - (idx%3)*4, 0, (idx-2)*6);
-    }
+    target.copy(p.pos).add(toGoal.normalize().multiplyScalar(3));
+    p.target.copy(target);
+    return;
   }
-  const dir = target.clone().sub(p.pos); dir.y=0;
-  const d = dir.length();
-  if(d>0.5){ dir.normalize(); p.aiVel = dir.multiplyScalar(p.speed*0.85); }
-  else { if(!p.aiVel) p.aiVel=new THREE.Vector3(); p.aiVel.set(0,0,0); }
+  if(theyHave || (!carrier)){
+    // defend/chase
+    const nearest = skaters.reduce((a,b)=> a.pos.distanceTo(puck) < b.pos.distanceTo(puck) ? a : b);
+    if(p===nearest){
+      target.copy(puck);
+    } else {
+      // cover lane
+      const defendX = isBot ? Math.max(5, puck.x) : Math.min(-5, puck.x);
+      target.set(defendX, 0, puck.z*0.5 + (idx-2)*3);
+    }
+  } else if(weHave){
+    // support attack
+    const carrierPos = carrier.pos;
+    const attackDir = isBot ? 1 : -1;
+    const baseX = carrierPos.x + attackDir*8;
+    target.set(baseX + (idx%3)*3, 0, (idx-2)*5);
+  } else {
+    // loose puck chase nearest
+    const nearest = skaters.reduce((a,b)=> a.pos.distanceTo(puck) < b.pos.distanceTo(puck) ? a : b);
+    if(p===nearest) target.copy(puck);
+    else target.set(p.pos.x,0,p.pos.z); // hold
+  }
+  // clamp target in rink
+  target.x = THREE.MathUtils.clamp(target.x, -RINK.L/2+2, RINK.L/2-2);
+  target.z = THREE.MathUtils.clamp(target.z, -RINK.W/2+2, RINK.W/2-2);
+  p.target.copy(target);
 }
 
 function updatePuck(dt){
-  if(state.puckCarrier){ /* carried, position set in player update */ return; }
+  if(state.puckCarrier){ return; }
   const pk = state.puck;
   pk.vel.y=0;
   pk.vel.x *= Math.pow(0.985, dt*60);
   pk.vel.z *= Math.pow(0.985, dt*60);
   pk.pos.x += pk.vel.x*dt;
   pk.pos.z += pk.vel.z*dt;
-  // boards bounce
   const halfL=RINK.L/2-0.6, halfW=RINK.W/2-0.6;
   if(pk.pos.x > halfL){ pk.pos.x=halfL; pk.vel.x*=-0.6; }
   if(pk.pos.x < -halfL){ pk.pos.x=-halfL; pk.vel.x*=-0.6; }
   if(pk.pos.z > halfW){ pk.pos.z=halfW; pk.vel.z*=-0.6; }
   if(pk.pos.z < -halfW){ pk.pos.z=-halfW; pk.vel.z*=-0.6; }
-  // goal detection
   const goalHalf=RINK.goalW/2;
   if(Math.abs(pk.pos.z) < goalHalf){
     if(pk.pos.x > RINK.L/2-1.0){ scoreGoal('bot'); }
     else if(pk.pos.x < -RINK.L/2+1.0){ scoreGoal('you'); }
   }
-  // pickup
   tryPickup();
 }
 
 function tryPickup(){
   if(state.puckCarrier) return;
   const speed = state.puck.vel.length();
-  if(speed > 12) return; // too fast to pick
+  if(speed > 11) return;
   for(const p of state.players){
     if(p.isGoalie) continue;
     const d = p.pos.distanceTo(state.puck.pos);
-    if(d < 1.1){
+    if(d < 1.2){
       state.puckCarrier = p;
       p.hasPuck = true;
       break;
@@ -683,30 +736,27 @@ function releasePuck(p, vel){
 
 function shoot(){
   if(!state.controlled || !state.controlled.hasPuck) return;
-  if(Date.now()-state.lastShot < 400) return;
+  if(Date.now()-state.lastShot < 350) return;
   state.lastShot=Date.now();
-  // aim direction from controlled to mouse world point
   const target = getMouseWorld();
   const p = state.controlled;
   const dir = target.clone().sub(p.pos); dir.y=0;
-  if(dir.length()<0.5) dir.set(Math.sin(p.mesh.rotation.y),0,Math.cos(p.mesh.rotation.y));
+  if(dir.length()<0.6) dir.set(Math.sin(p.mesh.rotation.y),0,Math.cos(p.mesh.rotation.y));
   dir.normalize();
-  const speed = 26;
-  releasePuck(p, dir.multiplyScalar(speed));
+  releasePuck(p, dir.multiplyScalar(28));
 }
 
 function passPuck(){
   if(!state.controlled || !state.controlled.hasPuck) return;
-  if(Date.now()-state.lastPass < 500) return;
+  if(Date.now()-state.lastPass < 450) return;
   state.lastPass=Date.now();
   const p = state.controlled;
-  // nearest teammate
   const mates = state.players.filter(q=>q.team===state.userTeam && !q.isGoalie && q!==p);
   let best=null,bestD=Infinity;
   for(const m of mates){ const d=m.pos.distanceTo(p.pos); if(d<bestD && d>2){bestD=d;best=m;} }
   if(!best) return;
   const dir = best.pos.clone().sub(p.pos); dir.y=0; dir.normalize();
-  releasePuck(p, dir.multiplyScalar(18));
+  releasePuck(p, dir.multiplyScalar(20));
 }
 
 function getMouseWorld(){
@@ -718,35 +768,33 @@ function getMouseWorld(){
 }
 
 function scoreGoal(scorer){
-  // reset puck
   if(state.puckCarrier){ state.puckCarrier.hasPuck=false; state.puckCarrier=null; }
   state.puck.pos.set(0,0.06,0); state.puck.vel.set(0,0,0);
-  // reset players positions
   resetPositions();
   if(scorer==='you'){ state.score.you++; flashGoal('GOAL!'); }
-  else { state.score.bot++; flashGoal('GOAL (BOT)'); }
+  else { state.score.bot++; flashGoal('GOAL'); }
   updateScoreboard();
   if(state.score.you>=state.maxGoals || state.score.bot>=state.maxGoals){ endMatch(); }
 }
 
 function resetPositions(){
   const ut=state.userTeam, bt=state.botTeam;
-  // user
-  const ug = state.players.find(p=>p.team===ut && p.isGoalie); if(ug){ ug.pos.set(-RINK.L/2+2,0,0); ug.vel.set(0,0,0);}
+  const ug = state.players.find(p=>p.team===ut && p.isGoalie); if(ug){ ug.pos.set(-27,0,0); ug.vel.set(0,0,0);}
   const uSk = state.players.filter(p=>p.team===ut && !p.isGoalie);
-  const uSlots=[{x:-15,z:-4},{x:-15,z:4},{x:-5,z:-8},{x:-5,z:0},{x:-5,z:8}];
-  uSk.forEach((p,i)=>{ p.pos.set(uSlots[i].x,0,uSlots[i].z); p.vel.set(0,0,0);});
-  const bg = state.players.find(p=>p.team===bt && p.isGoalie); if(bg){ bg.pos.set(RINK.L/2-2,0,0); bg.vel.set(0,0,0);}
+  const uSlots=[{x:-18,z:-5},{x:-18,z:5},{x:-8,z:-8},{x:-8,z:0},{x:-8,z:8}];
+  uSk.forEach((p,i)=>{ p.pos.set(uSlots[i].x,0,uSlots[i].z); p.vel.set(0,0,0); p.hasPuck=false;});
+  const bg = state.players.find(p=>p.team===bt && p.isGoalie); if(bg){ bg.pos.set(27,0,0); bg.vel.set(0,0,0);}
   const bSk = state.players.filter(p=>p.team===bt && !p.isGoalie);
-  const bSlots=[{x:15,z:-4},{x:15,z:4},{x:5,z:-8},{x:5,z:0},{x:5,z:8}];
-  bSk.forEach((p,i)=>{ p.pos.set(bSlots[i].x,0,bSlots[i].z); p.vel.set(0,0,0);});
+  const bSlots=[{x:18,z:-5},{x:18,z:5},{x:8,z:-8},{x:8,z:0},{x:8,z:8}];
+  bSk.forEach((p,i)=>{ p.pos.set(bSlots[i].x,0,bSlots[i].z); p.vel.set(0,0,0); p.hasPuck=false;});
+  state.puckCarrier=null;
   state.controlled = uSk[2] || uSk[0];
 }
 
 function flashGoal(text){
   const el = $('goalmsg'); el.textContent=text; el.classList.remove('hidden','fade');
-  setTimeout(()=>el.classList.add('fade'), 1200);
-  setTimeout(()=>el.classList.add('hidden'), 1900);
+  setTimeout(()=>el.classList.add('fade'), 1300);
+  setTimeout(()=>{ el.classList.add('hidden'); el.classList.remove('fade'); }, 2100);
 }
 
 function updateScoreboard(){
@@ -754,29 +802,23 @@ function updateScoreboard(){
   $('scoreBot').textContent = state.score.bot;
   $('nameYou').textContent = state.userTeam.name;
   $('nameBot').textContent = state.botTeam.name;
-  const ly=$('logoYou'); ly.textContent=state.userTeam.id; ly.style.background='#'+state.userTeam.p.toString(16).padStart(6,'0');
-  const lb=$('logoBot'); lb.textContent=state.botTeam.id; lb.style.background='#'+state.botTeam.p.toString(16).padStart(6,'0');
+  const ly=$('logoYou'); ly.innerHTML=''; const iy=document.createElement('img'); iy.src=state.userTeam.logo; iy.style.width='100%'; iy.style.height='100%'; iy.style.borderRadius='8px'; ly.appendChild(iy);
+  const lb=$('logoBot'); lb.innerHTML=''; const ib=document.createElement('img'); ib.src=state.botTeam.logo; ib.style.width='100%'; ib.style.height='100%'; ib.style.borderRadius='8px'; lb.appendChild(ib);
 }
 
-// ---------------- CAMERA ----------------
 function updateCamera(dt){
-  // follow puck with smoothing, fixed angle
   const target = new THREE.Vector3(state.puck.pos.x, 0, state.puck.pos.z);
   const camPos = target.clone().add(new THREE.Vector3(0, 34, 46));
   state.camera.position.lerp(camPos, Math.min(1,dt*3));
-  const look = target.clone(); look.y=0;
-  // smooth look via dummy
-  state.camera.lookAt(look);
+  state.camera.lookAt(target);
 }
 
-// ---------------- TIMER ----------------
 function updateTimer(dt){
   if(state.paused) return;
   state.timeLeft -= dt;
   if(state.timeLeft <= 0){
     state.timeLeft = 0;
     updateTimerDisplay();
-    // end period
     if(state.period < 3){
       state.period++;
       state.timeLeft = state.periodLength;
@@ -795,7 +837,7 @@ function updateTimerDisplay(){
   $('period').textContent = 'PERIOD '+state.period;
 }
 
-// ---------------- MAIN LOOP ----------------
+// ---------------- LOOP ----------------
 function loop(){
   requestAnimationFrame(loop);
   const dt = Math.min(state.clock.getDelta(), 0.05);
@@ -812,65 +854,79 @@ function loop(){
 function startLoadingToMenu(){
   let p=0;
   const iv = setInterval(()=>{
-    p += Math.random()*8+4;
-    if(p>=100){ p=100; clearInterval(iv); setProgress(100,'Ready'); setTimeout(()=>{ hide('loading'); show('menu'); },400); }
+    p += Math.random()*7+3;
+    if(p>=100){ p=100; clearInterval(iv); setProgress(100,'Ready'); setTimeout(()=>{ hide('loading'); show('menu'); },500); }
     setProgress(p, 'Loading assets...');
-  }, 120);
+  }, 110);
 }
+function setProgress(p,txt){ $('prog').style.width=p+'%'; if(txt)$('loadtext').textContent=txt; }
+function setMLProgress(p){ $('mlProg').style.width=p+'%'; }
 
 function openTeamSelect(){
   hide('menu'); show('teamselect');
-  renderTeamGrid();
+  renderTeamGrid(TEAMS);
   state.userTeam=null; state.botTeam=null;
   $('youPick').textContent='—'; $('botPick').textContent='—';
+  $('youLogo').innerHTML=''; $('botLogo').innerHTML='';
   $('btnStartMatch').disabled=true;
 }
 
-function renderTeamGrid(){
+function renderTeamGrid(list){
   const grid = $('teamGrid'); grid.innerHTML='';
-  TEAMS.forEach(t=>{
+  list.forEach(t=>{
     const card = document.createElement('div'); card.className='team-card';
-    card.innerHTML = `<div class="jersey" style="background:#${t.p.toString(16).padStart(6,'0')}"></div><div><div class="team-name">${t.name}</div><div class="team-city">${t.city}</div></div>`;
+    card.innerHTML = `<img class="team-logo-sm" src="${t.logo}" alt=""><div><div class="team-name">${t.name}</div><div class="team-city">${t.city}</div></div>`;
     card.onclick = ()=> onTeamClick(t);
     grid.appendChild(card);
   });
 }
 
-let pickMode = 'you'; // you then bot
 function onTeamClick(t){
-  if(!state.userTeam){ state.userTeam=t; $('youPick').textContent=t.name; pickMode='bot'; }
-  else if(!state.botTeam && t.id!==state.userTeam.id){ state.botTeam=t; $('botPick').textContent=t.name; }
-  else if(state.botTeam && t.id===state.botTeam.id){ state.botTeam=null; $('botPick').textContent='—'; }
-  else if(state.userTeam && t.id===state.userTeam.id){ state.userTeam=null; $('youPick').textContent='—'; state.botTeam=null; $('botPick').textContent='—'; pickMode='you'; }
-  // highlight
+  if(!state.userTeam){
+    state.userTeam=t; $('youPick').textContent=t.name;
+    const d=document.createElement('img'); d.src=t.logo; d.style.width='100%'; d.style.height='100%'; d.style.borderRadius='8px';
+    $('youLogo').innerHTML=''; $('youLogo').appendChild(d);
+  } else if(!state.botTeam && t.id!==state.userTeam.id){
+    state.botTeam=t; $('botPick').textContent=t.name;
+    const d=document.createElement('img'); d.src=t.logo; d.style.width='100%'; d.style.height='100%'; d.style.borderRadius='8px';
+    $('botLogo').innerHTML=''; $('botLogo').appendChild(d);
+  } else if(state.botTeam && t.id===state.botTeam.id){
+    state.botTeam=null; $('botPick').textContent='—'; $('botLogo').innerHTML='';
+  } else if(state.userTeam && t.id===state.userTeam.id){
+    state.userTeam=null; $('youPick').textContent='—'; $('youLogo').innerHTML='';
+    state.botTeam=null; $('botPick').textContent='—'; $('botLogo').innerHTML='';
+  }
   document.querySelectorAll('.team-card').forEach(c=>{
     c.classList.remove('selected');
-  });
-  // re-render selection by name match
-  document.querySelectorAll('.team-card').forEach(c=>{
     const nm = c.querySelector('.team-name').textContent;
     if(state.userTeam && nm===state.userTeam.name) c.classList.add('selected');
+    if(state.botTeam && nm===state.botTeam.name) c.classList.add('selected');
   });
   $('btnStartMatch').disabled = !(state.userTeam && state.botTeam);
 }
 
 function startMatchFlow(){
   hide('teamselect'); show('matchloading');
-  $('mlTitle').textContent = state.userTeam.name + '  vs  ' + state.botTeam.name;
-  $('mlSub').textContent = 'Preparing ice...';
+  $('mlYouName').textContent = state.userTeam.name;
+  $('mlYouCity').textContent = state.userTeam.city;
+  $('mlBotName').textContent = state.botTeam.name;
+  $('mlBotCity').textContent = state.botTeam.city;
+  const iy=document.createElement('img'); iy.src=state.userTeam.logo; iy.className='vs-logo'; $('mlYouLogo').innerHTML=''; $('mlYouLogo').appendChild(iy);
+  const ib=document.createElement('img'); ib.src=state.botTeam.logo; ib.className='vs-logo'; $('mlBotLogo').innerHTML=''; $('mlBotLogo').appendChild(ib);
+  $('mlText').textContent='Preparing ice...';
   let p=0;
   const iv = setInterval(()=>{
-    p += Math.random()*12+6;
+    p += Math.random()*11+5;
     if(p>=100){ p=100; clearInterval(iv); setMLProgress(100);
-      setTimeout(()=>{ hide('matchloading'); launchMatch(); }, 500);
+      setTimeout(()=>{ hide('matchloading'); launchMatch(); }, 600);
     }
     setMLProgress(p);
+    const steps=['Preparing ice...','Painting lines...','Dressing teams...','Calibrating physics...','Ready'];
+    $('mlText').textContent = steps[Math.min(steps.length-1, Math.floor(p/22))];
   }, 100);
 }
 
 function launchMatch(){
-  // build scene
-  // remove old rink? fresh
   if(state.rink){ state.scene.remove(state.rink); state.rink=null; }
   state.players.forEach(p=>state.scene.remove(p.mesh)); state.players=[];
   if(state.puck){ state.scene.remove(state.puck.mesh); state.puck=null; }
@@ -882,7 +938,8 @@ function launchMatch(){
   state.score={you:0,bot:0};
   state.period=1; state.timeLeft=state.periodLength;
   updateScoreboard(); updateTimerDisplay();
-  show('hud'); show('hint');
+  show('hud'); 
+  if(!state.isMobile) show('hint'); else show('mobileControls');
   state.running=true; state.paused=false;
   state.clock.getDelta();
 }
@@ -891,13 +948,74 @@ function endMatch(){
   state.running=false;
   let msg = state.score.you > state.score.bot ? 'YOU WIN' : (state.score.you < state.score.bot ? 'BOT WINS' : 'TIE');
   flashGoal(msg);
-  setTimeout(()=>{ hide('hud'); hide('hint'); show('menu'); }, 2500);
+  setTimeout(()=>{ hide('hud'); hide('hint'); hide('mobileControls'); show('menu'); }, 2800);
 }
 
 function togglePause(){
   if(!state.running) return;
   state.paused = !state.paused;
   if(state.paused) show('pause'); else hide('pause');
+}
+
+// ---------------- MOBILE CONTROLS ----------------
+function setupMobile(){
+  if(!state.isMobile) return;
+  const joyBase = $('joyBase');
+  const joyKnob = $('joyKnob');
+  let activeTouch=null;
+  const radius = 50;
+  function setJoy(dx,dy){
+    const len = Math.hypot(dx,dy);
+    const clamped = Math.min(len, radius);
+    const ang = Math.atan2(dy,dx);
+    const kx = Math.cos(ang)*clamped;
+    const ky = Math.sin(ang)*clamped;
+    joyKnob.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
+    state.joy.x = kx/radius;
+    state.joy.z = ky/radius;
+  }
+  joyBase.addEventListener('touchstart', e=>{
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    activeTouch = t.identifier;
+    const rect = joyBase.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    setJoy(t.clientX-cx, t.clientY-cy);
+  }, {passive:false});
+  joyBase.addEventListener('touchmove', e=>{
+    e.preventDefault();
+    for(const t of e.changedTouches){
+      if(t.identifier===activeTouch){
+        const rect = joyBase.getBoundingClientRect();
+        const cx = rect.left + rect.width/2;
+        const cy = rect.top + rect.height/2;
+        setJoy(t.clientX-cx, t.clientY-cy);
+      }
+    }
+  }, {passive:false});
+  const endJoy = e=>{
+    for(const t of e.changedTouches){
+      if(t.identifier===activeTouch){
+        activeTouch=null;
+        joyKnob.style.transform='translate(-50%,-50%)';
+        state.joy.x=0; state.joy.z=0;
+      }
+    }
+  };
+  joyBase.addEventListener('touchend', endJoy);
+  joyBase.addEventListener('touchcancel', endJoy);
+
+  // buttons
+  const bindHold = (id, onDown, onUp)=>{
+    const el = $(id);
+    el.addEventListener('touchstart', e=>{ e.preventDefault(); onDown(); }, {passive:false});
+    el.addEventListener('touchend', e=>{ e.preventDefault(); if(onUp) onUp(); }, {passive:false});
+  };
+  bindHold('mShoot', ()=>{ if(state.running && !state.paused) shoot(); });
+  bindHold('mPass', ()=>{ if(state.running && !state.paused) passPuck(); });
+  bindHold('mSprint', ()=>{ state.sprint=true; }, ()=>{ state.sprint=false; });
+  $('mSwitch').addEventListener('touchstart', e=>{ e.preventDefault(); if(state.running && !state.paused) switchPlayer(); }, {passive:false});
 }
 
 // ---------------- WIRING ----------------
@@ -908,13 +1026,19 @@ window.addEventListener('DOMContentLoaded', ()=>{
   $('btnBackMenu').onclick = ()=>{ hide('teamselect'); show('menu'); };
   $('btnStartMatch').onclick = startMatchFlow;
   $('btnResume').onclick = ()=>{ state.paused=false; hide('pause'); };
-  $('btnQuitMatch').onclick = ()=>{ state.running=false; state.paused=false; hide('pause'); hide('hud'); hide('hint'); show('menu'); };
+  $('btnQuitMatch').onclick = ()=>{ state.running=false; state.paused=false; hide('pause'); hide('hud'); hide('hint'); hide('mobileControls'); show('menu'); };
   $('btnSettings').onclick = ()=> alert('Settings coming soon.');
-  $('btnCredits').onclick = ()=> alert('Peak Hockey — built with Three.js. Team colors approximate.');
+  $('btnCredits').onclick = ()=> alert('Peak Hockey — Three.js. Jersey colors and logos are stylized approximations.');
+  $('teamSearch').addEventListener('input', e=>{
+    const q = e.target.value.toLowerCase();
+    const filtered = TEAMS.filter(t=> t.name.toLowerCase().includes(q) || t.city.toLowerCase().includes(q) || t.id.toLowerCase().includes(q));
+    renderTeamGrid(filtered);
+  });
+  setupMobile();
+  if(state.isMobile){ $('hint').classList.add('hidden'); }
   startLoadingToMenu();
   loop();
 });
-
 </script>
 </body>
 </html>
