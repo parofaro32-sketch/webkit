@@ -196,6 +196,9 @@
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/postprocessing/UnrealBloomPass.js';
 
 // ---------------- TEAMS ----------------
 const TEAMS = [
@@ -286,7 +289,7 @@ const state = {
   puckCarrier:null,
   icePlane:new THREE.Plane(new THREE.Vector3(0,1,0),0),
   joy:{x:0,z:0}, sprint:false,
-  isMobile: ('ontouchstart' in window) || navigator.maxTouchPoints>0,
+  isMobile: new URLSearchParams(location.search).get('mobile')==='1' || ('ontouchstart' in window) || navigator.maxTouchPoints>0 || window.innerWidth < 900,
 };
 const RINK = { L:60, W:26, boardH:1.2, goalW:6, goalD:1.5 };
 
@@ -330,6 +333,10 @@ function initThree(){
   state.scene = new THREE.Scene();
   state.scene.background = new THREE.Color(0x03081a);
   state.scene.fog = new THREE.Fog(0x03081a, 70, 160);
+  state.composer = new EffectComposer(state.renderer);
+  state.composer.addPass(new RenderPass(state.scene, state.camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.5, 0.35, 0.88);
+  state.composer.addPass(bloom);
   state.camera = new THREE.PerspectiveCamera(42, window.innerWidth/window.innerHeight, 0.1, 500);
   state.camera.position.set(0, 34, 46);
   state.camera.lookAt(0,0,0);
@@ -339,6 +346,7 @@ function onResize(){
   state.camera.aspect = window.innerWidth/window.innerHeight;
   state.camera.updateProjectionMatrix();
   state.renderer.setSize(window.innerWidth,window.innerHeight);
+  if(state.composer) state.composer.setSize(window.innerWidth,window.innerHeight);
 }
 
 function addLights(){
@@ -436,8 +444,22 @@ function buildRink(){
   const bench2 = bench.clone(); bench2.position.set(0,0.3,RINK.W/2+1.8); g.add(bench2);
 
   // jumbotron above center
-  const jb = new THREE.Mesh(new THREE.BoxGeometry(6,1.2,0.2), new THREE.MeshStandardMaterial({color:0x111111, emissive:0x2244aa, emissiveIntensity:0.4}));
-  jb.position.set(0,9,0); g.add(jb);
+  const jb = new THREE.Mesh(new THREE.BoxGeometry(8,1.6,0.3), new THREE.MeshStandardMaterial({color:0x111111, emissive:0x2244aa, emissiveIntensity:0.6, metalness:0.8}));
+  jb.position.set(0,11,0); g.add(jb);
+  const jb2 = new THREE.Mesh(new THREE.BoxGeometry(0.3,1.6,8), new THREE.MeshStandardMaterial({color:0x111111, emissive:0x2244aa, emissiveIntensity:0.6, metalness:0.8}));
+  jb2.position.set(0,11,0); g.add(jb2);
+
+  // stands (simple)
+  const standMat = new THREE.MeshStandardMaterial({color:0x1a2a4a, roughness:0.8});
+  const standGeom = new THREE.BoxGeometry(RINK.L+6, 4, 3);
+  const standN = new THREE.Mesh(standGeom, standMat); standN.position.set(0,2,-RINK.W/2-4); g.add(standN);
+  const standS = new THREE.Mesh(standGeom, standMat); standS.position.set(0,2,RINK.W/2+4); g.add(standS);
+  const standE = new THREE.Mesh(new THREE.BoxGeometry(3,4,RINK.W+6), standMat); standE.position.set(RINK.L/2+4,2,0); g.add(standE);
+  const standW = new THREE.Mesh(new THREE.BoxGeometry(3,4,RINK.W+6), standMat); standW.position.set(-RINK.L/2-4,2,0); g.add(standW);
+
+  // ceiling
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RINK.L+20,RINK.W+20), new THREE.MeshStandardMaterial({color:0x0a1228, side:THREE.DoubleSide}));
+  ceil.position.set(0,16,0); ceil.rotation.x=Math.PI/2; g.add(ceil);
 
   state.scene.add(g);
   state.rink = g;
@@ -595,6 +617,13 @@ function updatePlayerMovement(p, dt){
     const d = dir.length();
     if(d>0.4){ dir.normalize(); p.vel.lerp(dir.multiplyScalar(Math.min(sp,d*2)), Math.min(1,dt*6)); }
     else { p.vel.multiplyScalar(0.9); }
+    // separation to avoid clustering
+    for(const q of state.players){
+      if(q===p || q.team!==p.team || q.isGoalie) continue;
+      const dx = p.pos.x - q.pos.x; const dz = p.pos.z - q.pos.z;
+      const dd = Math.hypot(dx,dz);
+      if(dd>0 && dd<2.0){ p.vel.x += (dx/dd)*2.2; p.vel.z += (dz/dd)*2.2; }
+    }
   }
   // friction
   p.vel.x *= Math.pow(0.88, dt*60);
@@ -847,7 +876,7 @@ function loop(){
     updateTimer(dt);
     updateCamera(dt);
   }
-  state.renderer.render(state.scene, state.camera);
+  if(state.composer) state.composer.render(); else state.renderer.render(state.scene, state.camera);
 }
 
 // ---------------- FLOW ----------------
@@ -939,7 +968,8 @@ function launchMatch(){
   state.period=1; state.timeLeft=state.periodLength;
   updateScoreboard(); updateTimerDisplay();
   show('hud'); 
-  if(!state.isMobile) show('hint'); else show('mobileControls');
+  if(!state.isMobile){ show('hint'); hide('mobileControls'); $('mobileControls').classList.remove('show'); }
+  else { hide('hint'); show('mobileControls'); $('mobileControls').classList.add('show'); }
   state.running=true; state.paused=false;
   state.clock.getDelta();
 }
@@ -948,7 +978,7 @@ function endMatch(){
   state.running=false;
   let msg = state.score.you > state.score.bot ? 'YOU WIN' : (state.score.you < state.score.bot ? 'BOT WINS' : 'TIE');
   flashGoal(msg);
-  setTimeout(()=>{ hide('hud'); hide('hint'); hide('mobileControls'); show('menu'); }, 2800);
+  setTimeout(()=>{ hide('hud'); hide('hint'); $('mobileControls').classList.remove('show'); hide('mobileControls'); show('menu'); }, 2800);
 }
 
 function togglePause(){
@@ -1026,7 +1056,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
   $('btnBackMenu').onclick = ()=>{ hide('teamselect'); show('menu'); };
   $('btnStartMatch').onclick = startMatchFlow;
   $('btnResume').onclick = ()=>{ state.paused=false; hide('pause'); };
-  $('btnQuitMatch').onclick = ()=>{ state.running=false; state.paused=false; hide('pause'); hide('hud'); hide('hint'); hide('mobileControls'); show('menu'); };
+  $('btnQuitMatch').onclick = ()=>{ state.running=false; state.paused=false; hide('pause'); hide('hud'); hide('hint'); $('mobileControls').classList.remove('show'); hide('mobileControls'); show('menu'); };
   $('btnSettings').onclick = ()=> alert('Settings coming soon.');
   $('btnCredits').onclick = ()=> alert('Peak Hockey — Three.js. Jersey colors and logos are stylized approximations.');
   $('teamSearch').addEventListener('input', e=>{
